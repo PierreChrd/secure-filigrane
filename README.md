@@ -1,105 +1,64 @@
-# 🔒 PDF / Image — Filigrane Inaltérable (Single‑file)
+# 🔒 PDF / Image — Filigrane sécurisé
 
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/fr/docs/Web/HTML)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/fr/docs/Web/JavaScript)
-![Single-file](https://img.shields.io/badge/Single--File-Offline%20App-blue)
-![Filigrane](https://img.shields.io/badge/Filigrane-Inaltérable-red)
-[![Licence GPLv3](https://img.shields.io/badge/Licence-GPLv3-yellow)](LICENSE)
-![MadeInFrance](https://img.shields.io/badge/Made_in-🟦⬜🟥-ffffff)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript&logoColor=black)
+![Offline](https://img.shields.io/badge/Offline-Ready-success)
+![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local-blue)
+[![Licence](https://img.shields.io/badge/Licence-GPLv3-yellow)](LICENSE)
+![Made in France](https://img.shields.io/badge/Made%20in-France-0055A4)
 
-Outil **100 % côté client** (HTML + JavaScript) permettant d’ajouter un **filigrane inaltérable** sur des **PDF** et des **images (PNG / JPEG)**, avec aperçu en temps réel.  
-Aucune donnée n’est envoyée sur un serveur.
+Application web autonome permettant de protéger vos documents PDF et images grâce à un filigrane personnalisé, directement fusionné avec leur contenu.
 
----
+**100 % local, sans installation, sans compte et sans transfert de données.**
 
-![Aperçu de l’outil](démo.png)
-
----
+![Aperçu de l'application](démo.png)
 
 ## ✨ Fonctionnalités
 
-- 📄 Prise en charge des **PDF**, **PNG** et **JPEG**
-- 🔐 Filigrane répété sur toute la surface du document
-- 🧾 Sous‑filigrane optionnel
-- 🔄 Rotation, opacité, couleur et taille configurables
-- 👀 **Aperçu en temps réel**
-- 💾 Export du fichier final (PDF ou image)
-- 🧠 Fonctionne **hors ligne** (single‑file HTML)
+- Prise en charge des PDF, PNG et JPEG.
+- Filigrane et sous-filigrane personnalisables.
+- Configuration de la taille, rotation, couleur et opacité.
+- Aperçu en temps réel.
+- Compression optimisée des PDF.
+- Comparaison du poids initial et final.
+- Fonctionnement entièrement hors ligne.
 
----
+## ⚡ Compression
 
-## 🧩 Technologies utilisées
-
-- **HTML5 / CSS3**
-- **Canvas API**
-- **PDF.js** (rendu PDF)
-- **PDF‑Lib** (recréation du PDF filigrané)
-
-Toutes les dépendances sont **intégrées en Base64** dans le fichier HTML.
-
----
-
-## ✅ Prérequis
-
-- Un navigateur moderne :
-  - ✅ Chrome
-  - ✅ Edge
-  - ✅ Firefox
-- JavaScript activé
-
-Aucune installation nécessaire.
-
----
+| Profil | Résolution | Qualité JPEG |
+|---|---:|---:|
+| Compact | 108 DPI | 65 % |
+| **Équilibré** | **144 DPI** | **80 %** |
+| Haute qualité | 180 DPI | 92 % |
 
 ## 🚀 Utilisation
 
-1. Ouvre le fichier `filigrane_image_pdf.html` (ou équivalent) dans ton navigateur
-2. Sélectionne un fichier :
-   - PDF
-   - PNG
-   - JPEG
-3. Configure le filigrane :
-   - Texte principal
-   - Taille du texte
-   - Rotation (en degrés)
-   - Opacité
-   - Couleur
-4. (Optionnel) Active le **sous‑filigrane**
-5. Vérifie le rendu dans l’**aperçu**
-6. Clique sur **Générer**
-7. Le fichier filigrané est téléchargé automatiquement
+1. Télécharger et ouvrir `filigrane_image_pdf.html` dans un navigateur moderne.
+2. Importer un document.
+3. Personnaliser le filigrane et sélectionner la qualité souhaitée.
+4. Vérifier l'aperçu et cliquer sur **Générer**.
+
+## 🛡️ Sécurité et confidentialité
+
+- Traitement intégralement exécuté dans le navigateur.
+- Aucun stockage ni transfert vers un serveur.
+- Filigrane fusionné avec le contenu du document.
+- Dépendances embarquées dans un unique fichier HTML.
+
+Le filigrane ne peut pas être supprimé par simple modification des calques PDF, mais reste susceptible de faire l'objet de retouches avancées. La reconstruction du PDF peut également supprimer ses éléments interactifs et son texte sélectionnable.
+
+## 🧩 Technologies
+
+HTML5 · CSS3 · JavaScript · Canvas API · PDF.js · PDF-Lib
+
+## 📄 Licence
+
+Distribué sous licence [GNU GPLv3](LICENSE).
+
+Développé par **Pierre Chaussard**.
 
 ---
 
-## ⚙️ Paramètres disponibles
+**Privacy by Design · Security by Design · Offline First**
 
-- Texte du filigrane : texte principal répété
-- Taille du texte : taille en pixels
-- Sous‑filigrane : texte secondaire optionnel
-- Taille sous‑filigrane : taille en pixels
-- Rotation : angle en degrés
-- Opacité : valeur entre 0 et 1
-- Couleur : couleur du texte du filigrane
-
-
-## 🛡️ Sécurité & confidentialité
-
-- ✅ Aucun envoi réseau
-- ✅ Aucun stockage serveur
-- ✅ Traitement 100 % local
-- ✅ Compatible documents sensibles / confidentiels
-
-
-## 📌 Bonnes pratiques
-
-- Opacité recommandée : 0.15 – 0.25
-- Rotation recommandée : -25° à -35°
-- Toujours tester le rendu avant diffusion
-
-
-## 📄 Licence
-Ce projet est distribué sous licence **GNU General Public License v3.0**.  
-Voir le fichier `LICENSE` pour les détails.
-
-## ✍️ Auteur
-Outil conçu pour un usage professionnel de protection et de traçabilité documentaire.
+*Vos documents. Votre appareil. Vos données.*
