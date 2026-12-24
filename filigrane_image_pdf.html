@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDF / Image — Filigrane Inaltérable (Single-file)</title>
+<title>PDF / Image — Filigrane fusionné (Single-file)</title>
 <style>
   :root{
     --bg:#0f1115; --panel:#1e1f22; --panel2:#2b2d31; --border:#3a3d44;
@@ -32,7 +32,7 @@
 </head>
 <body>
 <div class="container">
-  <h2>🔒 PDF / Image — Filigrane Inaltérable</h2>
+  <h2>🔒 PDF / Image — Filigrane fusionné</h2>
 
   <div class="grid">
     <div class="card">
@@ -65,6 +65,12 @@
       <label>Couleur</label>
       <input id="wmColor" type="color" value="#888888">
 
+      <label>Qualité du PDF exporté</label>
+      <select id="pdfQuality" style="width:100%;padding:11px 14px;border-radius:12px;background:#141518;color:#f2f3f5;border:1px solid #3a3d44">
+        <option value="compact">Compact — 108 dpi / JPEG 65 %</option>
+        <option value="balanced" selected>Équilibré — 144 dpi / JPEG 80 %</option>
+        <option value="high">Haute qualité — 180 dpi / JPEG 92 %</option>
+      </select>
       <button id="run">Générer</button>
 
       <div class="status" id="status">Prêt.</div>
@@ -128,7 +134,10 @@ LyoqDQogKiBAbGljc3RhcnQgVGhlIGZvbGxvd2luZyBpcyB0aGUgZW50aXJlIGxpY2Vuc2Ugbm90aWNl
 <script>
 function initApp(){
   const $ = id => document.getElementById(id);
-  const RENDER_SCALE = 2.5;
+  const RENDER_SCALE = 2.5; // Référence visuelle du filigrane original
+  const profiles = {compact:{scale:1.5,quality:.65}, balanced:{scale:2,quality:.8}, high:{scale:2.5,quality:.92}};
+  const encode = (canvas, type, quality) => new Promise((resolve,reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error("Encodage impossible")),type,quality));
+  const size = n => (n/1024).toFixed(1)+" Ko";
 
   function getFileNameParts(file) {
     const fullName = (typeof file === "string") ? file : (file?.name || "document");
@@ -160,6 +169,8 @@ function initApp(){
 
   function drawWatermark(ctx,W,H,text,fontPx,subText,subFontPx,subEnabled,angle,opacity,color,clear=false){
     if(clear) ctx.clearRect(0,0,W,H);
+    if (!text.trim() || !Number.isFinite(fontPx) || fontPx <= 0) return;
+    subEnabled = subEnabled && !!subText.trim() && Number.isFinite(subFontPx) && subFontPx > 0;
     ctx.save();
     ctx.globalCompositeOperation="source-over";
     ctx.translate(W/2,H/2);
@@ -303,7 +314,12 @@ function initApp(){
       return;
     }
 
-    const src = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+    const button = $("run");
+    button.disabled = true;
+    let src;
+    try {
+    const profile = profiles[$("pdfQuality").value];
+    src = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
     const out = await PDFLib.PDFDocument.create();
 
     for(let i=1;i<=src.numPages;i++){
@@ -312,35 +328,45 @@ function initApp(){
 
       const page = await src.getPage(i);
       const pdfV = page.getViewport({scale:1});
-      const renderV = page.getViewport({scale: RENDER_SCALE});
+      const renderV = page.getViewport({scale: profile.scale});
 
       const c = document.createElement("canvas");
-      c.width = renderV.width; c.height = renderV.height;
-      const ctx = c.getContext("2d");
+      c.width = Math.ceil(renderV.width); c.height = Math.ceil(renderV.height);
+      const ctx = c.getContext("2d", {alpha:false});
       await page.render({canvasContext:ctx, viewport:renderV}).promise;
 
       drawWatermark(
         ctx, c.width, c.height,
-        $("wmText").value, +$("wmFont").value,
-        $("wmSubText").value, +$("wmSubFont").value, $("wmSubEnable").checked,
+        $("wmText").value, +$("wmFont").value * profile.scale / RENDER_SCALE,
+        $("wmSubText").value, +$("wmSubFont").value * profile.scale / RENDER_SCALE, $("wmSubEnable").checked,
         +$("wmRot").value*Math.PI/180, +$("wmOpacity").value, $("wmColor").value, false
       );
 
-      const png = c.toDataURL("image/png");
-      const bytes = Uint8Array.from(atob(png.split(",")[1]), ch => ch.charCodeAt(0));
-      const img = await out.embedPng(bytes);
+      const jpeg = await encode(c, "image/jpeg", profile.quality);
+      const img = await out.embedJpg(await jpeg.arrayBuffer());
+      c.width = c.height = 0;
+      page.cleanup();
 
       const p = out.addPage([pdfV.width, pdfV.height]);
       p.drawImage(img,{x:0,y:0,width:pdfV.width,height:pdfV.height});
     }
 
     $("bar").style.width = "100%";
-    const final = await out.save();
+    const final = await out.save({useObjectStreams:true});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([final],{type:"application/pdf"}));
     a.download = buildOutputNameFromInput(file, "pdf");
     a.click();
-    $("status").textContent = "✅ PDF filigrané";
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    const delta = (1-final.length/file.size)*100;
+    $("status").textContent = `✅ PDF filigrané — ${size(file.size)} → ${size(final.length)} (${delta >= 0 ? "réduction de " : "augmentation de "}${Math.abs(delta).toFixed(1)} %)`;
+    } catch (error) {
+      $("status").textContent = "Erreur : " + error.message;
+      $("bar").style.width = "0%";
+    } finally {
+      if (src) await src.destroy();
+      button.disabled = false;
+    }
   };
 }
 </script>
